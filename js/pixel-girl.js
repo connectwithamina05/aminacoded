@@ -1,0 +1,16 @@
+const img=new Image();img.src='assets/pixel-girl-meadow.png';const nightImg=new Image();nightImg.src='assets/pixel-girl-meadow-night.webp';const c=document.getElementById('c'),g=c.getContext('2d'),s=document.getElementById('scene');let x=0,y=0,tx=0,ty=0,hover=false,near=false,paused=matchMedia('(prefers-reduced-motion: reduce)').matches, start=performance.now(), reaction=0, nextBlink=1800, blinkStart=-1000;const stars=Array.from({length:24},(_,i)=>({x:(i*197+67)%1645,y:570+(i*73)%340,p:i*1.77,r:2+i%3}));
+function pointer(e){let r=s.getBoundingClientRect();tx=(e.clientX-r.left)/r.width*2-1;ty=(e.clientY-r.top)/r.height*2-1;hover=true;near=tx>-.3&&ty>-.75;}
+s.addEventListener('pointermove',pointer);s.addEventListener('pointerleave',()=>{hover=near=false;tx=ty=0});function greet(){near=true;reaction=performance.now()-start+1700;}const pauseButton=document.getElementById('pause');if(pauseButton){pauseButton.onclick=e=>{paused=!paused;e.target.textContent=paused?'Resume animation':'Pause animation';if(paused){tx=ty=x=y=0;}};if(paused)pauseButton.textContent='Resume animation';}
+function poly(points,fill){g.fillStyle=fill;g.beginPath();points.forEach(([a,b],i)=>i?g.lineTo(a,b):g.moveTo(a,b));g.closePath();g.fill()}
+function closed(cx,cy){ // pixel stepped eyelid, matching the original face palette
+poly([[cx-47,cy-28],[cx-32,cy-40],[cx+24,cy-40],[cx+43,cy-28],[cx+43,cy+24],[cx+33,cy+32],[cx-32,cy+32],[cx-47,cy+20]],'#ffc4a2');
+poly([[cx-43,cy-7],[cx-34,cy-7],[cx-34,cy+1],[cx-23,cy+1],[cx-23,cy+9],[cx+20,cy+9],[cx+20,cy+1],[cx+34,cy+1],[cx+34,cy-7],[cx+42,cy-7],[cx+42,cy+2],[cx+32,cy+2],[cx+32,cy+12],[cx+21,cy+12],[cx+21,cy+18],[cx-23,cy+18],[cx-23,cy+12],[cx-34,cy+12],[cx-34,cy+2],[cx-43,cy+2]],'#35201c');}
+function sparkle(a,b,r,alpha){g.globalAlpha=alpha;g.fillStyle='#fffef0';g.fillRect(a-r/2,b-r*2,r,r*4);g.fillRect(a-r*2,b-r/2,r*4,r);g.globalAlpha=1;}
+function heart(a,b,k){g.fillStyle='#ef8fa9';for(let [dx,dy,w,h] of [[0,1,3,3],[4,1,3,3],[1,0,1,1],[5,0,1,1],[1,4,5,1],[2,5,3,1],[3,6,1,1]])g.fillRect(a+dx*k,b+dy*k,w*k,h*k);}
+function frame(now){requestAnimationFrame(frame);if(!img.complete||!img.naturalWidth)return;let t=now-start;x+=(tx-x)*.08;y+=(ty-y)*.08;g.clearRect(0,0,1645,928);g.drawImage(document.body.classList.contains('dark')&&nightImg.complete&&nightImg.naturalWidth?nightImg:img,0,0,1645,928);if(paused){c.style.transform='none';return;}c.style.transform=`scale(1.025) rotateY(${x*1.3}deg) rotateX(${-y*1.1}deg) translate(${x*3}px,${y*2}px)`;
+if(t>nextBlink){blinkStart=t;nextBlink=t+2900+Math.random()*2100;}let blink=t-blinkStart<150;let happy=hover&&near;if(blink){closed(1192,451);closed(1363,451);}
+if(happy){let a=1;g.globalAlpha=a;heart(1510,310-Math.sin(t/260)*14,5);heart(1030,260-Math.sin(t/300)*10,3);g.globalAlpha=1;}
+for(const q of stars){if(q.x>950&&q.x<1510)continue;let a=(Math.sin(t/850+q.p)+1)*.34;sparkle(q.x+x*12,q.y+y*7+Math.sin(t/1000+q.p)*5,q.r,a);}
+// a soft animated coffee steam trail, independent of the image plane
+for(let i=0;i<3;i++){let phase=(t/1800+i/3)%1;g.globalAlpha=(1-phase)*.32;g.fillStyle='#fff';g.beginPath();g.ellipse(1452+Math.sin(phase*5+i)*5,632-phase*48,3+phase*3,8+phase*5,0,0,Math.PI*2);g.fill();}g.globalAlpha=1;
+}requestAnimationFrame(frame);
